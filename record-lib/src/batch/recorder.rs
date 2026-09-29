@@ -52,11 +52,8 @@ impl BatchRecorder {
     ///
     /// # Errors
     ///
-    /// Returns `BatchError` if the batch recording fails.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `max_parallel_jobs` is 0.
+    /// Returns `RecordError` if the batch recording fails, including when
+    /// `max_parallel_jobs` is 0.
     pub async fn record_batch(
         &self,
         programs: Vec<Program>,
@@ -72,7 +69,11 @@ impl BatchRecorder {
             });
         }
 
-        assert!(self.max_parallel_jobs > 0, "max_parallel_jobs must be > 0");
+        if self.max_parallel_jobs == 0 {
+            return Err(RecordError::Other(
+                "max_parallel_jobs must be > 0".to_string(),
+            ));
+        }
 
         let start_time = Instant::now();
         let total = programs.len();
@@ -80,14 +81,13 @@ impl BatchRecorder {
         let mut tasks = tokio::task::JoinSet::new();
 
         let progress_bar = ProgressBar::new(total as u64);
-        progress_bar.set_style(
-            ProgressStyle::default_bar()
-                .template(
-                    "{spinner:.green} [{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({eta})",
-                )
-                .unwrap()
-                .progress_chars("#>-"),
-        );
+        let style = match ProgressStyle::default_bar().template(
+            "{spinner:.green} [{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({eta})",
+        ) {
+            Ok(style) => style,
+            Err(_) => ProgressStyle::default_bar(),
+        };
+        progress_bar.set_style(style.progress_chars("#>-"));
 
         info!(
             "Starting batch recording: {} programs, max parallel: {}",
