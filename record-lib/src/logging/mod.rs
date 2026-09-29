@@ -95,8 +95,10 @@ pub fn init_logging(config: &LoggingConfig) -> anyhow::Result<()> {
                 .create(true)
                 .append(true)
                 .open(&error_log_path)
-                .map(|f| Box::new(f) as Box<dyn std::io::Write + Send>)
-                .unwrap_or_else(|_| Box::new(std::io::sink()))
+                .map_or_else(
+                    |_| Box::new(std::io::sink()) as Box<dyn std::io::Write + Send>,
+                    |f| Box::new(f) as Box<dyn std::io::Write + Send>,
+                )
         })
         .with_target(true)
         .with_thread_ids(true)

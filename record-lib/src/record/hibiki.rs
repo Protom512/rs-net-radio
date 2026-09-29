@@ -684,9 +684,8 @@ fn move_to_final_path(working_path: &str, output_path: &str) -> Result<(), Strin
 /// }
 /// ```
 ///
-/// # Panics
-///
-/// Panics if semaphore permit acquisition fails (unwraps internally).
+/// On semaphore closure while scheduling tasks, logs an error and stops
+/// spawning further work (already-spawned tasks still run to completion).
 pub async fn record_parallel() {
     let archive_base_path = match ensure_archive_path("hibiki") {
         Ok(path) => path,

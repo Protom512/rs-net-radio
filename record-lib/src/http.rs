@@ -2,25 +2,33 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 fn build_blocking_client() -> reqwest::blocking::Client {
-    reqwest::blocking::Client::builder()
+    match reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(30))
         .build()
-        .unwrap_or_else(|err| {
-            tracing::error!("Failed to build shared blocking reqwest client: {err}; using defaults");
-            reqwest::blocking::Client::new()
-        })
+    {
+        Ok(client) => client,
+        Err(err) => {
+            tracing::error!(
+                "Failed to build shared blocking reqwest client: {err}; using defaults"
+            );
+            reqwest::blocking::Client::default()
+        }
+    }
 }
 
 fn build_async_client(timeout_secs: u64) -> reqwest::Client {
-    reqwest::Client::builder()
+    match reqwest::Client::builder()
         .timeout(Duration::from_secs(timeout_secs))
         .build()
-        .unwrap_or_else(|err| {
+    {
+        Ok(client) => client,
+        Err(err) => {
             tracing::error!(
                 "Failed to build shared async reqwest client (timeout={timeout_secs}s): {err}; using defaults"
             );
-            reqwest::Client::new()
-        })
+            reqwest::Client::default()
+        }
+    }
 }
 
 /// Returns a shared, lazily-initialized `reqwest::blocking::Client`.

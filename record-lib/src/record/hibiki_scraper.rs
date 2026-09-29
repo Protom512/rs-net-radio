@@ -335,21 +335,13 @@ impl HibikiScraper {
     }
 }
 
-impl Default for HibikiScraper {
-    fn default() -> Self {
-        Self::new().unwrap_or_else(|_| {
-            log::error!("Failed to create HibikiScraper with default configuration");
-            std::process::exit(1);
-        })
-    }
-}
-
-
 fn script_selector() -> Result<&'static Selector, RecordError> {
     static CELL: OnceLock<Result<Selector, String>> = OnceLock::new();
     match CELL.get_or_init(|| Selector::parse("script").map_err(|e| e.to_string())) {
         Ok(sel) => Ok(sel),
-        Err(msg) => Err(RecordError::Other(format!("Failed to parse script selector: {msg}"))),
+        Err(msg) => Err(RecordError::Other(format!(
+            "Failed to parse script selector: {msg}"
+        ))),
     }
 }
 
@@ -357,7 +349,9 @@ fn iframe_selector() -> Result<&'static Selector, RecordError> {
     static CELL: OnceLock<Result<Selector, String>> = OnceLock::new();
     match CELL.get_or_init(|| Selector::parse("iframe").map_err(|e| e.to_string())) {
         Ok(sel) => Ok(sel),
-        Err(msg) => Err(RecordError::Other(format!("Failed to parse iframe selector: {msg}"))),
+        Err(msg) => Err(RecordError::Other(format!(
+            "Failed to parse iframe selector: {msg}"
+        ))),
     }
 }
 
